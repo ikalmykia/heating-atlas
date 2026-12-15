@@ -15,6 +15,8 @@ try {
     const shell=()=>page.evaluate(()=>['header','#nav','.logo','header h1','#nav button'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));const initialShell=await shell();for(const tab of ['compare','settings','method','sim']){await page.locator('[data-tab="'+tab+'"]').click();const currentShell=await shell();currentShell.forEach((r,i)=>r.forEach((v,j)=>assert.ok(Math.abs(v-initialShell[i][j])<=1.1,`shell mismatch ${width} ${tab}: ${i}/${j}`)));}
 
     const gas=page.locator('#measure input[name="gas"]');await gas.fill('1234');
+    const palette=await page.evaluate(()=>{const bg=s=>getComputedStyle(document.querySelector(s)).backgroundColor;return {active:bg('#scenario-active [data-row="boiler"] .state-value'),activeForecast:bg('#forecast-active [data-row="gas"] .state-value'),history:bg('#scenario-history [data-row="boiler"] .state-value'),selected:bg('#scenario-matrix [data-key="boiler"]'),selectedForecast:bg('#forecast-selected [data-row="gas"] .state-value')}});assert.equal(palette.active,palette.activeForecast);assert.notEqual(palette.active,palette.history);assert.notEqual(palette.selected,palette.active);assert.notEqual(palette.selectedForecast,palette.activeForecast);assert.ok(await page.locator('#scenario-matrix [data-key="boiler"]').evaluate(el=>el.classList.contains('param-same')));
+
     const check=async()=>{const g=await page.evaluate(()=>{
       const rect=el=>{const r=el.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]};
       const groups=[...document.querySelectorAll('.state-group')], forecasts=[...document.querySelectorAll('.analytics-grid>.state-table')], tables=[...document.querySelectorAll('.state-group>.state-table')];
