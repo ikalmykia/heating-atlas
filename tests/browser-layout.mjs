@@ -12,6 +12,8 @@ try {
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:8765/');
     await page.locator('#forecast-selected [data-row="gas"] strong').filter({hasNotText:'—'}).waitFor({timeout:15000});
+    const shell=()=>page.evaluate(()=>['header','#nav','.logo','header h1','#nav button'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));const initialShell=await shell();for(const tab of ['compare','settings','method','sim']){await page.locator('[data-tab="'+tab+'"]').click();const currentShell=await shell();currentShell.forEach((r,i)=>r.forEach((v,j)=>assert.ok(Math.abs(v-initialShell[i][j])<=1.1,`shell mismatch ${width} ${tab}: ${i}/${j}`)));}
+
     const gas=page.locator('#measure input[name="gas"]');await gas.fill('1234');
     const check=async()=>{const g=await page.evaluate(()=>{
       const rect=el=>{const r=el.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]};

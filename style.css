@@ -109,12 +109,14 @@ header,nav,main,footer{max-width:none;width:100%;padding-inline:20px}
 .state-analytics .value-pair span{font-size:11px}
 .state-analytics .value-pair strong,.state-analytics .value-pair span{white-space:nowrap}
 .state-workspace .matrix-notes{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;margin:4px 0 0}
-body:has(.state-workspace) header{padding-block:7px}
-body:has(.state-workspace) .logo{width:34px;height:34px;font-size:23px}
-body:has(.state-workspace) h1{font-size:20px}
-body:has(.state-workspace) nav{padding-block:0 5px}
-body:has(.state-workspace) nav button{padding:5px 9px;font-size:13px}
-body:has(.state-workspace) main{padding-block:7px}
+/* Consistent compact shell on every tab. */
+body{overflow-y:scroll}
+header{padding-block:7px}
+.logo{width:34px;height:34px;font-size:23px;flex-shrink:0}
+header h1{font-size:20px}
+nav{padding-block:0 5px}
+nav button{padding:5px 9px;font-size:13px}
+main{padding-block:7px}
 body:has(.state-workspace) #work-editor{padding:8px}
 #work-editor #forecast-details{margin-top:8px}
 @media(min-width:1800px){.state-label,.state-value{font-size:13px;padding:3px 6px}.state-value input,.state-value select{font-size:13px}}
