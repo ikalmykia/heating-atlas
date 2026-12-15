@@ -36,3 +36,6 @@ Sources: [VALTEC](https://valtec.ru/document/calculate/), [weather compensation]
 ## Deployment checks
 
 `npm run build` produces `public/` with static files only. When both Actions variables are absent, the build uses the public configuration in `src/config.js`; one override absent or a non-publishable key fails the build. Blank local configuration allows guest-only deployment. After configuring the project, run the Pages workflow again and verify guest mode, two test accounts, cross-account RLS, and synchronization across two browsers before adding private readings.
+
+## 1.1 preview
+Unified heating screen, explicit actual-mode recording and calculation draft, period-based reading details and editing, three feasible optimizer choices, event-based burner/pump timeline with power and heat-balance inspection. Setting-change events use existing scenario records (eventType=settings); no database migration. Historical missing values remain unknown; replay uses current assumptions only after confirmation. The model's modulation is still hypothetical, not a verified boiler controller. Pump speed is still a label; flow and watts must be set independently. Actual settings are manual records, not device commands.
