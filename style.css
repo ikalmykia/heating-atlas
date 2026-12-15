@@ -152,4 +152,4 @@ body:has(#forecast-details.diagnostic-full){overflow:hidden}
 .state-group[data-state="active"]>.state-heading,.state-group[data-state="active"] .state-table-heading,#forecast-active>.state-table-heading{background:var(--active-head);color:var(--active-fg)}
 .state-group[data-state="history"]>.state-heading,.state-group[data-state="history"] .state-table-heading,#forecast-history>.state-table-heading{background:var(--history-head)}
 .state-group[data-state="active"] .state-value:not(.empty-cell):not(.param-static):not(.param-unknown),#forecast-active .state-value:not(.empty-cell){background:var(--active-bg)!important;color:var(--active-fg)!important}
-.state-group[data-state="selected"] .state-value.entry-cell,#forecast-selected .state-value:not(.empty-cell){background:var(--panel)!important;color:var(--text)!important}
+.state-group[data-state="selected"] .state-value.entry-cell{background:var(--panel)!important;color:var(--text)!important}
