@@ -1,6 +1,6 @@
 {
   "name": "heating-atlas",
-  "version": "1.2.3-preview.2",
+  "version": "1.2.3-preview.3",
   "private": true,
   "type": "module",
   "scripts": {

@@ -54,3 +54,6 @@ Transposed workspace: scenario, analytics and reading matrices share four equal 
 
 ### 1.2.3 state-oriented layout
 Three permanent state groups: selected, active, history. Scenario and reading tables sit side by side in each group; forecasts sit below their matching scenarios. Shared CSS subgrid tracks keep row boundaries equal. Active-period consumption remains in the journal and history instead of a separate top-level fact column. Latest saved readings update the starting air/outdoor temperatures for both forecasts without changing the model coefficients.
+
+### Compact state workspace
+Temperature pairs and pump/flow share rows, daily and extrapolated 30-day costs share a row. Dense desktop layout retains all reading fields, shared row tracks and both forecasts. Browser CI checks analytics bottom at desktop resolutions; narrower screens retain horizontally scrollable shared geometry.

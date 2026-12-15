@@ -23,7 +23,7 @@ try {
     for(const t of g.tables){near(t[2],g.tables[0][2]);near(t[3],g.tables[0][3]);}
     for(const rows of [g.rows,g.forecastRows])for(const table of rows){assert.equal(table.length,rows[0].length);table.forEach((r,i)=>{near(r[2],rows[0][i][2]);near(r[3],rows[0][i][3]);});}
     assert.ok(g.outer<=g.inner+1,`page overflow ${width}: ${g.outer}`);
-    assert.equal(await gas.inputValue(),'1234');assert.equal(await page.locator('#optimization-panel,#toggleLeft,#toggleRight').count(),0);
+    assert.equal(await gas.inputValue(),'1234');if(width===1920||width===2560){const bottom=await page.locator('#analytics-matrix').evaluate(el=>el.getBoundingClientRect().bottom+scrollY);assert.ok(bottom<=1000,'Analytics extends below 1000 px at '+width+': '+bottom);console.log('Analytics bottom '+width+': '+Math.round(bottom)+' px');}assert.equal(await page.locator('#optimization-panel,#toggleLeft,#toggleRight').count(),0);
     };
     for(const mode of ['thermostat','constant','schedule']){await page.locator('#scenario-matrix select[data-key="control"]').selectOption(mode);await check();}
     await page.locator('#scenarioSelect').selectOption({index:1});await check();
