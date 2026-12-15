@@ -1,0 +1,38 @@
+# Heating Atlas — 1.0 preview
+
+Local-first engineering simulator for hydronic floor heating. Russian/English. Runs without account or network after files are served. Not a certified engineering calculation or control system.
+
+## Start / Запуск
+
+Python 3: `python -m http.server 8080` from this directory; visit http://localhost:8080. Or `npm start` (uses python3). Do not open index.html directly via file:// (ES modules and IndexedDB require a consistent browser origin).
+
+Tests: `npm test` (Node 22, no dependencies). GitHub Pages: create an empty `heating-atlas` repository, upload all files (including .github), enable Settings → Pages → Source: GitHub Actions. Workflow tests and deploys static files. No build dependencies; the preview uses native JavaScript modules and SVG instead of the planned TypeScript/Vite/ECharts stack. Model and UI separated; can migrate without altering physics.
+
+## Model
+
+Three lumped thermal capacitances: boiler water, slab, effective building mass. Heat balance in kWh, powers in kW. Floor transfer uses flow and ε-NTU effectiveness; ground loss and outside loss separate. Explicit Euler step up to 10 seconds, reduced for small primary volume. Burner modulation and hysteresis/restart delay are approximate. Start loss is added to fuel, not useful heat. Pump modes: thermostat, constant with modeled protective cutoff, outdoor reset (mix setting used as maximum). Separate boiler demand model (independent/linked), not instructions for wiring. Output includes gas, electricity, burner starts, time within target, and energy residual. 30°C is theoretical unless verified. Constant mode retains simulated protective cutoff, not actual safety control. The default 5.5 kW minimum, 8 loops, thermal coefficients and boiler control parameters are assumptions, not HOME 24 FF specifications. No surface-temperature calculation, detailed condensation/freeze checks, pump head curve, zone-by-zone hydraulics or automatic weather download. Pump speed is a label, edit flow and watts independently. Initial slab/water temperatures and daily weather amplitude are assumptions. Personal reading supplied separately as JSON, not embedded in public application source.
+
+Optimization: 4 days warm-up, 2 days comparison, filter by temperature tolerance and slab/supply limits. Compare only same target. Rankings are conditional; unverified equipment cannot generate a validated recommendation. A 30-day extrapolation is not an actual monthly forecast. User can set minimum boiler setting; default 40°C is a modeling exclusion threshold, not a verified safety threshold. Mean burner duration excludes some boundary-spanning cycles; plotted binary state is sampled every 10 minutes, so short cycles may be invisible. Counts use simulation steps.
+
+Sources: [VALTEC](https://valtec.ru/document/calculate/), [weather compensation](https://valtec.ru/document/article/pogodozavisimoe_upravlenie_teplym_polom.html), [EnergyPlus radiant system engineering reference](https://energyplus.readthedocs.io/en/stable/guides/engineering-reference/18.1-radiant-system-models.html). Original simplified model; not a port or validation against these programs.
+
+## Cloud (configured; login testing pending)
+
+1. The existing project `lurxzgcecrcscmyrhkud` has migration `20261215105405_heating_atlas_initial` applied. Do not rerun it there. For a fresh project only, run `supabase/schema.sql` once in SQL editor. It creates one owner-scoped record table and merge RPC, with RLS and no anonymous access. Record types: profile, measurement, scenario, calibration. This preview uses a JSON payload schema instead of separate relational tables.
+2. In Authentication, disable public signups; create a test user in Users (confirm manually). Use a strong password (12+ characters). No mail/SMTP needed for administrator-created confirmed accounts. Recovery and account deletion via administrator only; do not enable public registration before recovery, email verification, and security testing are configured.
+3. For GitHub Pages, set repository Actions variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (Settings → Secrets and variables → Actions → Variables). Use only an `sb_publishable_` key. The build inserts them into the deployed copy of `src/config.js`. For local use, edit `src/config.js` directly with the same public values. Never put service_role/secret keys in frontend. SDK loaded from pinned CDN only when configured.
+4. Open application, sign in, optionally copy guest data. Local IndexedDB profile per account. Sync on save, reconnect and once per minute, with last-write-wins record-level merge and deletion tombstones. Settings sync as one profile record. Local account separation is a UI boundary, not encryption against people with access to the browser. Shared/public computer: avoid storing private readings. Back up via JSON export. Database RLS, ownership policies, anonymous role privileges and the Supabase security check were verified on the live project. Login and cross-account synchronization have not been tested. Simultaneous profile edits resolve last-write-wins; device clocks must be accurate. No automatic account deletion UI yet.
+
+## Architecture
+
+- `src/model.js` — physics, presets, validation, optimizer; no UI or persistence dependencies.
+- `src/worker.js` — optimizer worker.
+- `src/app.js` — presentation and use-case orchestration.
+- `src/storage.js` — IndexedDB adapter and deterministic merge.
+- `src/cloud.js` — Supabase authentication and cloud adapter.
+- `supabase/schema.sql` — access control and cloud persistence.
+- `tests/model.test.js` — energy conservation and numerical checks.
+
+## Deployment checks
+
+`npm run build` produces `public/` with static files only. When both Actions variables are absent, the build uses the public configuration in `src/config.js`; one override absent or a non-publishable key fails the build. Blank local configuration allows guest-only deployment. After configuring the project, run the Pages workflow again and verify guest mode, two test accounts, cross-account RLS, and synchronization across two browsers before adding private readings.
