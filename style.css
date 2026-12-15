@@ -58,3 +58,47 @@ header,nav,main,footer{max-width:none;width:100%;padding-inline:20px}
 @media(max-width:650px){header,nav,main,footer{padding-inline:10px}.matrix-section{padding:8px}.history-filters,.shared-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.shared-conditions>span{grid-column:1/-1}.pair-conditions,.settings-grid{grid-template-columns:1fr}.pair-grid{gap:6px}.pair-grid>.panel,.pair-grid>div>.panel{padding:6px}.single-table .matrix-label{width:40%}.single-table .matrix-value{width:60%}}
 
 .parameter-table td.entry-cell select,.parameter-table td.entry-cell input{border:1px solid var(--line)}.parameter-table td.entry-cell select[name=before]{background:var(--panel)!important;color:var(--text)!important}.parameter-table .value-pair strong,.parameter-table .value-pair span{white-space:nowrap}.parameter-table .value-pair span{margin-left:auto}.parameter-table .two-inputs input{min-width:0}.parameter-table #scenarioSelect,.parameter-table #historyReference{width:100%;text-overflow:ellipsis}.parameter-table tbody td.param-static{font-variant-numeric:tabular-nums}.matrix-section>p:last-child{margin-bottom:0}.matrix-scroll{scrollbar-width:thin}.history-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 12px}.history-card>b{grid-column:1/-1}.history-card>span:first-child{grid-column:1/-1}@media(max-width:650px){.history-card{grid-template-columns:1fr}.value-pair span{margin-left:0}}
+
+/* State-oriented workspace: all six upper tables share row tracks, no fixed height. */
+.state-scroll{overflow-x:auto;min-width:0;scrollbar-width:thin}
+.state-workspace{min-width:1100px;--state-gap:10px}
+.state-grid,.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--state-gap);row-gap:0;align-items:stretch}
+.state-grid{grid-template-rows:auto auto repeat(10,minmax(34px,auto))}
+.state-group{grid-row:1/span 12;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:subgrid;column-gap:5px;row-gap:0;min-width:0}
+.state-heading{grid-column:1/-1;grid-row:1;margin:0!important;padding:8px 4px;text-align:center;font-size:16px!important;background:var(--stripe);border:1px solid var(--line);border-radius:8px 8px 0 0}
+.state-table{min-width:0;display:grid;grid-template-rows:subgrid;row-gap:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.state-group>.state-table{grid-row:2/span 11}
+.state-scenario{grid-column:1}.state-reading{grid-column:2}
+.state-table-heading{font-size:13px!important;font-weight:650;margin:0!important;padding:6px;min-height:34px;background:var(--stripe);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.state-item{min-width:0;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);border-bottom:1px solid var(--line)}
+.state-item:last-child{border-bottom:0}
+.state-label,.state-value{min-width:0;padding:5px;display:flex;justify-content:center;flex-direction:column;overflow-wrap:anywhere;font-size:12px;line-height:1.35}
+.state-label{border-right:1px solid var(--line);background:var(--panel);font-weight:500}
+.state-item:nth-of-type(odd)>.state-label{background:var(--stripe)}
+.state-value{font-variant-numeric:tabular-nums;background:var(--panel);gap:3px}
+.state-item:nth-of-type(odd)>.state-value:not(.param-same):not(.param-static):not(.param-control):not(.param-forecast):not(.entry-cell):not(.param-unknown){background:var(--stripe)}
+.state-value input,.state-value select{width:100%;min-width:0;max-width:100%;font-size:12px;padding:4px 5px;height:31px;border-radius:4px}
+.state-value select{text-overflow:ellipsis}
+.state-value .two-inputs{gap:4px}.state-value .two-inputs label{font-size:10px;gap:2px}.state-value .two-inputs input{padding:3px}
+.state-value .value-pair{gap:4px}.state-value .value-pair span{font-size:11px}
+.state-value small{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.state-value.entry-cell{background:var(--panel)}
+.state-value.entry-cell select[name=before]{background:var(--panel)!important;color:var(--text)!important}
+.state-value.entry-cell select[name=after]:has(option[value='']:checked){background:var(--panel)!important;color:var(--text)!important}
+.state-item.wide-item{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+.state-item.wide-item .state-label{border-right:0;border-bottom:1px solid var(--line);padding:4px 6px;font-size:11px}
+.state-item.wide-item .state-value{padding:4px 6px}
+.state-value.empty-cell{background:transparent!important}
+.state-item:has(.empty-cell) .state-label{background:transparent!important}
+.state-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px}
+.state-actions .buttons{margin:6px 0}
+.state-actions .muted{margin:4px 0}
+.analytics-heading{margin-top:14px!important}
+.analytics-grid{grid-template-rows:auto repeat(7,minmax(36px,auto))}
+.analytics-grid>.state-table{grid-row:1/span 8}
+.state-analytics .state-item{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.state-analytics .state-label,.state-analytics .state-value{font-size:13px;padding:8px}
+.state-analytics .value-pair span{font-size:12px}
+.state-analytics .value-pair strong,.state-analytics .value-pair span{white-space:nowrap}
+@media(min-width:1800px){.state-label,.state-value{font-size:13px;padding:6px 8px}.state-value input,.state-value select{font-size:13px}.state-table-heading{font-size:14px!important}}
+@media(max-width:1599px){.state-group .state-item:not(.wide-item){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.state-group .state-item:not(.wide-item) .state-label{border-right:0;border-bottom:1px solid var(--line);font-size:11px;padding:3px 6px}.state-group .state-item:not(.wide-item) .state-value{padding:4px 6px}}

@@ -51,3 +51,6 @@ Workspace grouped by rows (current state, scenario forecasts, history), matching
 
 ### 1.2.3
 Transposed workspace: scenario, analytics and reading matrices share four equal value tracks (the middle two tracks merge for scenario and reading entry). Compact paired values, single table row per metric, permanent two forecast columns, neutral archive values and field-level differences. The existing model, storage, tariffs and historical records remain unchanged. Automatic search is removed from the workspace; the model implementation remains available in source.
+
+### 1.2.3 state-oriented layout
+Three permanent state groups: selected, active, history. Scenario and reading tables sit side by side in each group; forecasts sit below their matching scenarios. Shared CSS subgrid tracks keep row boundaries equal. Active-period consumption remains in the journal and history instead of a separate top-level fact column. Latest saved readings update the starting air/outdoor temperatures for both forecasts without changing the model coefficients.
