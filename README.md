@@ -39,3 +39,6 @@ Sources: [VALTEC](https://valtec.ru/document/calculate/), [weather compensation]
 
 ## 1.1 preview
 Unified heating screen, explicit actual-mode recording and calculation draft, period-based reading details and editing, three feasible optimizer choices, event-based burner/pump timeline with power and heat-balance inspection. Setting-change events use existing scenario records (eventType=settings); no database migration. Historical missing values remain unknown; replay uses current assumptions only after confirmation. The model's modulation is still hypothetical, not a verified boiler controller. Pump speed is still a label; flow and watts must be set independently. Actual settings are manual records, not device commands.
+
+## 1.2 preview
+Responsive full-width workspace: readings and entry at top, scenario controls, forecast, history on the right. Versioned scenario snapshots and applied-mode events are persisted as existing scenario records; the experiment summary counts only meter intervals entirely inside each mode. Unknown historical mode is not inferred. Current tariffs are editable, and unknown pump speed ratings block forecasts until entered. Continuous circulation ignores room thermostat thresholds while retaining a model slab limit. Weather automation is planned for 1.3, engineering verification for 1.4.
