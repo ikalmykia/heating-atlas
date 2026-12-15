@@ -42,3 +42,6 @@ Unified heating screen, explicit actual-mode recording and calculation draft, pe
 
 ## 1.2 preview
 Responsive full-width workspace: readings and entry at top, scenario controls, forecast, history on the right. Versioned scenario snapshots and applied-mode events are persisted as existing scenario records; the experiment summary counts only meter intervals entirely inside each mode. Unknown historical mode is not inferred. Current tariffs are editable, and unknown pump speed ratings block forecasts until entered. Continuous circulation ignores room thermostat thresholds while retaining a model slab limit. Weather automation is planned for 1.3, engineering verification for 1.4.
+
+### 1.2.1
+Three aligned columns: scenarios, actual/forecast analytics, readings/history. Each reading can store before/after scenario snapshots; after creates a derived mode event at the reading timestamp. Comparison is a separate four-column workspace with shared initial conditions and independent draft settings. Advanced model inputs are in Settings.
