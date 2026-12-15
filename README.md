@@ -45,3 +45,6 @@ Responsive full-width workspace: readings and entry at top, scenario controls, f
 
 ### 1.2.1
 Three aligned columns: scenarios, actual/forecast analytics, readings/history. Each reading can store before/after scenario snapshots; after creates a derived mode event at the reading timestamp. Comparison is a separate four-column workspace with shared initial conditions and independent draft settings. Advanced model inputs are in Settings.
+
+### 1.2.2
+Workspace grouped by rows (current state, scenario forecasts, history), matching fields green, changed fields yellow. Cyclic circulation uses independent on/off times starting on at simulation start, subject to modeled protection. Tariffs are separate dated profile records (same private RLS-scoped storage); across tariff boundaries charges are time-prorated estimates. Templates and saved scenarios share an immediately visible selector. Historical meter totals remain distinct from simulated heating-only loads.
