@@ -48,3 +48,6 @@ Three aligned columns: scenarios, actual/forecast analytics, readings/history. E
 
 ### 1.2.2
 Workspace grouped by rows (current state, scenario forecasts, history), matching fields green, changed fields yellow. Cyclic circulation uses independent on/off times starting on at simulation start, subject to modeled protection. Tariffs are separate dated profile records (same private RLS-scoped storage); across tariff boundaries charges are time-prorated estimates. Templates and saved scenarios share an immediately visible selector. Historical meter totals remain distinct from simulated heating-only loads.
+
+### 1.2.3
+Transposed workspace: scenario, analytics and reading matrices share four equal value tracks (the middle two tracks merge for scenario and reading entry). Compact paired values, single table row per metric, permanent two forecast columns, neutral archive values and field-level differences. The existing model, storage, tariffs and historical records remain unchanged. Automatic search is removed from the workspace; the model implementation remains available in source.
