@@ -64,11 +64,11 @@ header,nav,main,footer{max-width:none;width:100%;padding-inline:20px}
 .state-scroll{overflow-x:auto;min-width:0;scrollbar-width:thin}
 .state-workspace{min-width:1180px;--state-gap:10px}
 .state-grid,.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--state-gap);row-gap:0;align-items:stretch}
-.state-grid{grid-template-rows:auto auto repeat(8,minmax(30px,auto))}
-.state-group{grid-row:1/span 10;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:subgrid;column-gap:5px;row-gap:0;min-width:0}
+.state-grid{grid-template-rows:auto auto repeat(9,minmax(30px,auto))}
+.state-group{grid-row:1/span 11;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:subgrid;column-gap:5px;row-gap:0;min-width:0}
 .state-heading{grid-column:1/-1;grid-row:1;margin:0!important;padding:5px 4px;text-align:center;font-size:15px!important;background:var(--stripe);border:1px solid var(--line);border-radius:6px 6px 0 0}
 .state-table{min-width:0;display:grid;grid-template-rows:subgrid;row-gap:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.state-group>.state-table{grid-row:2/span 9}
+.state-group>.state-table{grid-row:2/span 10}
 .state-scenario{grid-column:1}.state-reading{grid-column:2}
 .state-table-heading{font-size:13px!important;font-weight:650;margin:0!important;padding:4px;min-height:27px;background:var(--stripe);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
 .state-item{min-width:0;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);border-bottom:1px solid var(--line)}
@@ -93,8 +93,8 @@ header,nav,main,footer{max-width:none;width:100%;padding-inline:20px}
 .state-item:has(.empty-cell) .state-label,.state-value.empty-cell{background:transparent!important}
 .pump-flow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:3px}
 .pump-flow .value-pair{justify-content:flex-start}
-.state-scenario [data-row="pumpFlow"] .state-value,.state-scenario [data-row="regulation"] .state-value{padding:3px}
-.state-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:4px 0 6px;align-items:start}
+.state-scenario [data-row="speed"] .state-value,.state-scenario [data-row="flow"] .state-value,.state-scenario [data-row="regulation"] .state-value{padding:3px}
+.state-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--state-gap);margin:4px 0 6px;align-items:start}.selected-actions{grid-column:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:start}.selected-actions>section{min-width:0;padding:3px 4px;background:var(--panel);border:1px solid var(--line);border-radius:5px}.selected-actions .buttons{align-items:start}.selected-actions button{white-space:normal;max-width:100%;overflow-wrap:anywhere}.action-more{position:relative;margin:0;font-size:11px;max-width:100%}.action-more>summary{cursor:pointer;font-weight:600;margin:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.action-menu{position:absolute;z-index:8;top:100%;left:0;display:grid;gap:3px;min-width:150px;max-width:220px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 12px #0002}.action-menu button{text-align:left;width:100%}
 .state-actions .buttons{margin:3px 0;gap:4px}
 .state-actions button{font-size:11px;padding:5px 7px}
 .state-actions .muted{margin:2px 0;font-size:11px}
