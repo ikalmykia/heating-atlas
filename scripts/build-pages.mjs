@@ -13,5 +13,6 @@ await rm('public', {recursive:true,force:true});
 await mkdir('public');
 for (const path of ['index.html','style.css','src']) await cp(path, `public/${path}`, {recursive:true});
 await writeFile('public/src/config.js', `// Generated for deployment. Public credentials only.\nexport const cloudConfig=${JSON.stringify({url,key})};\n`);
+await mkdir('public/src/vendor',{recursive:true});await cp('node_modules/exceljs/dist/exceljs.min.js','public/src/vendor/exceljs.min.js');
 await writeFile('public/.nojekyll','');
 console.log(`Pages build ready (${url ? 'Supabase configured' : 'local-first guest mode'}).`);
