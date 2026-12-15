@@ -172,3 +172,5 @@ body:has(#forecast-details.diagnostic-full){overflow:hidden}
 @media(max-width:1000px){.settings-compact .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.settings-compact .settings-grid{grid-template-columns:minmax(0,1fr)}.history-workspace .panel{padding:6px}.tariff-actions button{display:block;width:100%;margin:2px 0!important}.history-data-table .tariff-source{min-width:150px}.settings-compact .settings-title{gap:4px}}
 
 .forecast-condition-fields select{width:100%;font-size:12px;padding:3px 4px;height:26px;border-radius:4px;min-width:0}.forecast-condition-fields [data-pair-condition="days"]{font-weight:600}
+
+.heating-history-table .history-cost{color:var(--active-fg);font-weight:600;white-space:nowrap}.history-cost-note{margin:5px 0;font-size:11px}
