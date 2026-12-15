@@ -180,3 +180,9 @@ body:has(#forecast-details.diagnostic-full){overflow:hidden}
 
 /* Shared scenario groups and compact forecast source captions. */
 .pair-grid select[data-pair-select]{width:100%;max-width:100%;min-width:0}.compare-compact .pair-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35;min-height:15px}.state-table-heading.has-forecast-name{flex-direction:column;gap:2px;min-height:43px;line-height:1.2;min-width:0}.forecast-scenario-name{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:500;line-height:1.2}
+
+/* Sticky summary aligned to the four consumption and cost columns. */
+.heating-history-table tfoot td{position:sticky;bottom:0;z-index:4;background:var(--active-head)!important;color:var(--active-fg);font-weight:700;border-top:2px solid var(--line);border-bottom:0;white-space:nowrap}
+.heating-history-table tfoot tr>td:first-child,.heating-history-table tfoot tr>td:nth-child(2){position:sticky;bottom:0;z-index:6;background:var(--active-head)!important}
+.heating-history-table tfoot .history-total-label{text-align:left}
+.history-total-note{font-size:11px;margin:4px 0 7px}
