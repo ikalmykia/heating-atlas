@@ -177,3 +177,6 @@ body:has(#forecast-details.diagnostic-full){overflow:hidden}
 
 /* Equal status on both sides of the comparison; heating dashboard is unchanged. */
 .pair-reworked .pair-column .panel .single-table td{transition:background-color .12s}.pair-reworked .pair-column .single-table td input,.pair-reworked .pair-column .single-table td select{border-color:color-mix(in srgb,currentColor 22%,transparent)}.pair-reworked .pair-column .panel>h3{background:var(--selected-head);color:var(--text)}
+
+/* Shared scenario groups and compact forecast source captions. */
+.pair-grid select[data-pair-select]{width:100%;max-width:100%;min-width:0}.compare-compact .pair-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35;min-height:15px}.state-table-heading.has-forecast-name{flex-direction:column;gap:2px;min-height:43px;line-height:1.2;min-width:0}.forecast-scenario-name{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:500;line-height:1.2}
