@@ -1,0 +1,11 @@
+{
+  "name": "heating-atlas",
+  "version": "1.0.0-preview.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8080",
+    "build": "node scripts/build-pages.mjs"
+  }
+}

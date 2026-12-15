@@ -1,0 +1,5 @@
+const dbp=new Promise((resolve,reject)=>{const r=indexedDB.open('heating-atlas',1);r.onupgradeneeded=()=>r.result.createObjectStore('records',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+export async function read(key){const db=await dbp;return new Promise((ok,no)=>{const r=db.transaction('records').objectStore('records').get(key);r.onsuccess=()=>ok(r.result?.value);r.onerror=()=>no(r.error)})}
+export async function write(key,value){const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction('records','readwrite');t.objectStore('records').put({key,value});t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+export async function remove(key){const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction('records','readwrite');t.objectStore('records').delete(key);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+export function merge(a,b){const map=new Map();for(const x of [...a,...b]){const old=map.get(x.id);if(!old||x.updated>old.updated||(x.updated===old.updated&&JSON.stringify(x)>JSON.stringify(old)))map.set(x.id,x)}return [...map.values()]}
