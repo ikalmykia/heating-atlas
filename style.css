@@ -119,3 +119,26 @@ body:has(.state-workspace) #work-editor{padding:8px}
 #work-editor #forecast-details{margin-top:8px}
 @media(min-width:1800px){.state-label,.state-value{font-size:13px;padding:3px 6px}.state-value input,.state-value select{font-size:13px}}
 @media(max-width:1599px){.state-group .state-item:not(.wide-item){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.state-group .state-item:not(.wide-item) .state-label{border-right:0;border-bottom:1px solid var(--line);font-size:11px;padding:2px 5px}.state-group .state-item:not(.wide-item) .state-value{padding:3px 5px}}
+
+/* Compact diagnostic workspace: independent from comparison charts. */
+#forecast-details .diagnostic-toolbar{display:flex;justify-content:flex-end;margin:0 0 6px}
+#forecast-details .diagnostic-toolbar button{font-size:12px;padding:5px 9px}
+#results .diagnostic-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;align-items:start}
+#results .diagnostic-grid>div{min-width:0}
+#results .diagnostic-grid .panel{padding:9px;margin:0 0 8px;border-radius:7px}
+#results .diagnostic-grid h3{font-size:14px;margin:0 0 6px}
+#results .diagnostic-grid h4{font-size:12px;margin:6px 0 4px}
+#results .diagnostic-grid .buttons{gap:5px;margin:4px 0;align-items:end}
+#results .diagnostic-grid .buttons input,#results .diagnostic-grid .buttons select{font-size:12px;padding:4px 6px}
+#results .diagnostic-grid .metric{padding:5px;border-radius:5px}
+#results .diagnostic-grid .metric b{font-size:16px}
+#results .diagnostic-grid .metrics{gap:4px}
+#results #diagnostic svg{max-height:390px;margin:auto}
+#results .diagnostic-side svg{max-height:200px;margin:auto}
+#results #diagInfo p,#results .diagnostic-grid .muted{margin:3px 0;font-size:11px}
+#results .diagnostic-grid details{margin:5px 0}
+#forecast-details.diagnostic-full{position:fixed;inset:8px;z-index:50;margin:0!important;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:auto;overscroll-behavior:contain}
+#forecast-details.diagnostic-full>summary{pointer-events:none;list-style:none}
+#forecast-details.diagnostic-full>summary::-webkit-details-marker{display:none}
+body:has(#forecast-details.diagnostic-full){overflow:hidden}
+@media(max-width:900px){#results .diagnostic-grid{grid-template-columns:minmax(0,1fr)}}
