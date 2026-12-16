@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {defaults,simulate,requiredSupply,preset,envelope,optimize,modelCost,optimizerBoilers,optimizerMixers,optimizerThermostats,optimizerTargets,optimizerDeltas,optimizerBoilerControls} from '../src/model.js';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {defaults,simulate,requiredSupply,preset,envelope,optimize,modelCost,optimizerBoilers,optimizerMixers,optimizerThermostats,optimizerTargets,optimizerDeltas,optimizerBoilerControls,optimizerBounds,groupOptimizerResults} from '../src/model.js';
 test('energy balance, finite, nonnegative energy use',()=>{for(const key of ['max','eco','boost','constant','weather','pulse']){const r=simulate({...preset(defaults,key),days:2},{trace:false});assert.ok(Math.abs(r.energyError)<1e-6);assert.ok(r.gas>=0&&r.elec>=0&&Number.isFinite(r.avg));assert.ok(r.pumpH<=48.0001);assert.ok(r.burnH<=48.0001)}});test('thermostat stops pump in warm room',()=>{const r=simulate({...defaults,days:1,initial:24.7,initialSlab:27});assert.equal(r.points[0].pump,0)});test('linked boiler off with warm room',()=>{const r=simulate({...defaults,boilerControl:'linked',days:1,initial:24.7,initialSlab:27});assert.equal(r.points[0].burn,0);assert.equal(r.offGas,0)});test('weather curve rises with colder outside',()=>assert.ok(requiredSupply(defaults,-15)>requiredSupply(defaults,5)));test('reject invalid hysteresis',()=>assert.throws(()=>simulate({...defaults,lo:18,hi:17})));test('envelope sum',()=>assert.equal(envelope([{area:100,u:.5}],300,.5),99.5));test('smaller timestep comparable',()=>{let p={...defaults,days:2,warmup:2,initial:16,initialSlab:20};let a=simulate(p,{trace:false,seconds:10}),b=simulate(p,{trace:false,seconds:5});assert.ok(Math.abs(a.avg-b.avg)<.15);assert.ok(Math.abs(a.gas-b.gas)/b.gas<.05)});
 
 import {bestModes} from '../src/model.js';
@@ -12,3 +12,32 @@ test('30 and 35 degree settings remain in every optimization, including an old v
 test('unknown passport limit is conditional and missing tariffs cannot silently rank by cost',()=>{assert.equal(defaults.minBoiler,0);assert.equal(simulate({...defaults,verified:true,boiler:30,days:1},{trace:false}).theoretical,true);assert.equal(preset(defaults,'low').boiler,35);assert.equal(modelCost(defaults,{gas:1,elec:2}),null);assert.throws(()=>optimize(defaults,'cost'),/tariffs/);});
 
 test('unlimited room-temperature ceiling remains optional and does not change the minimum',()=>{const r=optimize({...defaults,target:12,optimizerDelta:0},'gas');assert.equal(r.length,490);assert.ok(r.every(x=>x.upper===null&&x.upperExcess===0));assert.ok(r.filter(x=>x.feasible).every(x=>x.r.low>=12-1e-6));assert.throws(()=>optimize({...defaults,target:12,optimizerDelta:3},'gas'),/excursion/);});
+
+test('temperature orientations give exact limits and range midpoint',()=>{
+ assert.deepEqual(optimizerBounds({target:14,optimizerGoal:'maximum',optimizerDelta:4}),{goal:'maximum',lower:10,upper:14,target:14,delta:4});
+ assert.deepEqual(optimizerBounds({target:14,optimizerGoal:'minimum',optimizerDelta:4}),{goal:'minimum',lower:14,upper:18,target:14,delta:4});
+ assert.deepEqual(optimizerBounds({optimizerGoal:'range',optimizerLower:10,optimizerUpper:14}),{goal:'range',lower:10,upper:14,target:12,delta:4});
+ assert.throws(()=>optimizerBounds({optimizerGoal:'range',optimizerLower:14,optimizerUpper:10}),/range/);
+ assert.throws(()=>optimizerBounds({target:14,optimizerGoal:'maximum',optimizerDelta:0}),/excursion/);
+});
+test('maximum-oriented optimization still checks both limits in all 490 candidates',()=>{
+ const list=optimize({...defaults,out:-7,target:14,optimizerGoal:'maximum',optimizerDelta:4,gasTariff:10,elecTariff:7},'cost');
+ assert.equal(list.length,490);
+ assert.ok(list.every(x=>x.lower===10&&x.upper===14&&x.deficit===Math.max(0,10-x.r.low)&&x.upperExcess===Math.max(0,x.r.high-14)));
+ assert.ok(list.some(x=>x.feasible));
+ assert.ok(list.every(x=>x.feasible===(x.deficit<=1e-6&&x.upperExcess<=1e-6&&x.limitExcess<=1e-6)));
+ const groups=groupOptimizerResults(list);
+ assert.ok(groups.length<list.length);
+ assert.equal(groups.flat().length,list.length);
+ assert.equal(new Set(groups.flat()).size,list.length);
+ assert.equal(groups[0][0],list[0]);
+ assert.ok(groups.every(g=>g.every(x=>list.indexOf(x)>=list.indexOf(g[0])&&x.feasible===g[0].feasible&&x.q.boilerControl===g[0].q.boilerControl&&Math.abs(x.r.low-g[0].r.low)<=.300000001)));
+ assert.equal(bestModes(list).find(x=>x.type==='cost').cost,list[0].cost);
+});
+test('manual bounds are enforced independently of the original target',()=>{
+ const list=optimize({...defaults,out:-12,target:24,optimizerGoal:'range',optimizerLower:10,optimizerUpper:14},'temperature');
+ assert.equal(list.length,490);assert.ok(list.every(x=>x.q.target===12&&x.lower===10&&x.upper===14));
+ assert.ok(list.some(x=>x.feasible));assert.ok(list.filter(x=>x.feasible).every(x=>x.r.low>=10-1e-6&&x.r.high<=14+1e-6));
+});
+
+test('impossible maximum is not silently relaxed: default outside -3°C exceeds 14°C',()=>{const list=optimize({...defaults,out:-3,target:14,optimizerGoal:'maximum',optimizerDelta:4},'gas');assert.equal(list.length,490);assert.equal(list.filter(x=>x.feasible).length,0);assert.deepEqual(bestModes(list),[]);assert.ok(list[0].upperExcess>0);});

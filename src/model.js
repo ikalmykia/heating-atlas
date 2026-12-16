@@ -29,32 +29,63 @@ export const optimizerBoilers=[30,35,40,45,50,55,60];
 export const optimizerMixers=[30,35,40,45,50];
 export const optimizerThermostats=[[12,14],[14,16],[16,18],[18,20],[20,22],[22,24]];
 export const optimizerTargets=[12,14,16,18,20,22,24];
-export const optimizerDeltas=[2,4,6,8,0]; // 0 = no upper room-temperature limit
+export const optimizerDeltas=[2,4,6,8,0]; // 0 = no upper room-temperature limit in minimum mode
+export const optimizerGoals=['minimum','maximum','range'];
+// Manual limits span the endpoints reachable by the original target/excursion options.
+export const optimizerLimits=Array.from({length:15},(_,i)=>4+2*i);
+export function optimizerBounds(input){
+ const goal=input.optimizerGoal??'minimum',delta=input.optimizerDelta??4,target=input.target;
+ if(!optimizerGoals.includes(goal))throw Error('Invalid temperature orientation');
+ if(goal==='range'){
+  const lower=input.optimizerLower,upper=input.optimizerUpper;
+  if(!optimizerLimits.includes(lower)||!optimizerLimits.includes(upper)||lower>=upper)throw Error('Invalid room temperature range: select increasing limits in steps of 2°C');
+  return {goal,lower,upper,target:(lower+upper)/2,delta:upper-lower};
+ }
+ if(!optimizerTargets.includes(target))throw Error('Target must be 12–24°C in steps of 2°C');
+ if(!optimizerDeltas.includes(delta)||(goal==='maximum'&&!delta))throw Error('Allowed temperature excursion must be 2, 4, 6, 8°C or unlimited in minimum mode');
+ return {goal,lower:goal==='maximum'?target-delta:target,upper:goal==='maximum'?target:delta?target+delta:null,target,delta};
+}
 export const optimizerBoilerControls=['independent','linked'];
 export function modelCost(p,r){return Number.isFinite(p?.gasTariff)&&p.gasTariff>=0&&Number.isFinite(p?.elecTariff)&&p.elecTariff>=0&&Number.isFinite(r?.gas)&&Number.isFinite(r?.elec)?r.gas*p.gasTariff+r.elec*p.elecTariff:null}
 export function optimize(input,priority='gas'){
  const p={...defaults,...input},results=[];
  if(priority==='cost'&&modelCost(p,{gas:0,elec:0})==null)throw Error('Both gas and electricity tariffs are required for cost optimization');
- if(!optimizerTargets.includes(p.target))throw Error('Target must be 12–24°C in steps of 2°C');
- const goal='minimum',delta=p.optimizerDelta??4;
- if(!optimizerDeltas.includes(delta))throw Error('Allowed temperature excursion must be 2, 4, 6, 8°C or unlimited');
- const upper=delta?p.target+delta:null;
- const modes=[...optimizerThermostats.map(([lo,hi])=>({control:'thermostat',lo,hi})),{control:'constant',lo:p.target,hi:p.target+2}];
+ const {goal,lower,upper,target,delta}=optimizerBounds(p);
+ const modes=[...optimizerThermostats.map(([lo,hi])=>({control:'thermostat',lo,hi})),{control:'constant',lo:target,hi:target+2}];
  // All requested setpoints are simulated. The actual supply cap stays in the heat model.
  for(const boiler of optimizerBoilers)for(const mix of optimizerMixers)for(const mode of modes)for(const boilerControl of optimizerBoilerControls){
   const alternativeControl=boilerControl!==p.boilerControl;
-  const q={...p,...mode,boiler,mix,boilerControl,optimizerGoal:goal,optimizerDelta:delta,days:14,warmup:10,initial:p.target,initialSlab:p.target+4,initialWater:boiler};
+  const q={...p,...mode,boiler,mix,boilerControl,target,optimizerGoal:goal,optimizerDelta:delta,optimizerLower:lower,optimizerUpper:upper,days:14,warmup:10,initial:target,initialSlab:target+4,initialWater:boiler};
   const r=simulate(q,{trace:false,seconds:10});
   if(alternativeControl)r.theoretical=true;
-  const deficit=Math.max(0,p.target-r.low),upperExcess=upper==null?0:Math.max(0,r.high-upper);
+  const deficit=Math.max(0,lower-r.low),upperExcess=upper==null?0:Math.max(0,r.high-upper);
   const limitExcess=Math.max(0,r.slabMax-p.maxSlab-.1)+Math.max(0,r.supplyMax-p.maxSupply-.1);
   const feasible=deficit<=1e-6&&upperExcess<=1e-6&&limitExcess<=1e-6;
-  results.push({q,r,feasible,deficit,upperExcess,limitExcess,upper,alternativeControl,cost:modelCost(q,r)});
+  results.push({q,r,feasible,deficit,upperExcess,limitExcess,lower,upper,alternativeControl,cost:modelCost(q,r)});
  }
  const acceptable=results.filter(x=>x.feasible),gMin=Math.min(...acceptable.map(x=>x.r.gas)),sMin=Math.min(...acceptable.map(x=>x.r.starts)),gSpan=Math.max(1e-9,Math.max(...acceptable.map(x=>x.r.gas))-gMin),sSpan=Math.max(1,Math.max(...acceptable.map(x=>x.r.starts))-sMin);
  const balance=x=>acceptable.length?Math.max((x.r.gas-gMin)/gSpan,(x.r.starts-sMin)/sSpan):0;
  const objective=x=>priority==='cost'?x.cost:priority==='elec'?x.r.elec:priority==='temperature'?x.r.targetError:priority==='cycles'?x.r.starts:priority==='balance'?balance(x):x.r.gas;
  return results.sort((a,b)=>Number(b.feasible)-Number(a.feasible)||(!a.feasible&&!b.feasible?(a.deficit+a.upperExcess+a.limitExcess)-(b.deficit+b.upperExcess+b.limitExcess):0)||objective(a)-objective(b)||(priority==='temperature'?(a.r.high-a.r.low)-(b.r.high-b.r.low):a.r.gas-b.r.gas||a.r.starts-b.r.starts))
+}
+// Group already-ranked results, never removing a candidate from calculation or ranking.
+// Each member must be close to the representative (not a chain of increasingly different modes).
+export function groupOptimizerResults(results){
+ const groups=[];
+ const near=(a,b,tolerance)=>Math.abs(a-b)<=tolerance+1e-9;
+ const relative=(a,b,floor)=>near(a,b,Math.max(floor,.05*Math.max(Math.abs(a),Math.abs(b))));
+ const rate=(x,key)=>x.r[key]/x.r.days;
+ const matches=(a,b)=>a.feasible===b.feasible&&a.alternativeControl===b.alternativeControl&&a.r.theoretical===b.r.theoretical&&
+  a.q.boilerControl===b.q.boilerControl&&a.q.control===b.q.control&&
+  (a.q.mix>a.q.maxSupply)===(b.q.mix>b.q.maxSupply)&&
+  (a.deficit>1e-6)===(b.deficit>1e-6)&&(a.upperExcess>1e-6)===(b.upperExcess>1e-6)&&(a.limitExcess>1e-6)===(b.limitExcess>1e-6)&&
+  ['low','avg','high'].every(k=>near(a.r[k],b.r[k],.3))&&
+  relative(rate(a,'gas'),rate(b,'gas'),.05)&&relative(rate(a,'elec'),rate(b,'elec'),.05)&&
+  (a.cost==null||b.cost==null?a.cost==null&&b.cost==null:relative(a.cost/a.r.days,b.cost/b.r.days,1))&&
+  near(rate(a,'starts'),rate(b,'starts'),1)&&['burnH','pumpH'].every(k=>near(rate(a,k),rate(b,k),.5))&&
+  relative(rate(a,'offGas'),rate(b,'offGas'),.05);
+ for(const x of results){const group=groups.find(g=>matches(g[0],x));if(group)group.push(x);else groups.push([x]);}
+ return groups;
 }
 export function envelope(parts,volume,ach){return parts.reduce((s,x)=>s+x.area*x.u,0)+.33*volume*ach}
 
