@@ -29,26 +29,32 @@ export const optimizerBoilers=[30,35,40,45,50,55,60];
 export const optimizerMixers=[30,35,40,45,50];
 export const optimizerThermostats=[[12,14],[14,16],[16,18],[18,20],[20,22],[22,24]];
 export const optimizerTargets=[12,14,16,18,20,22,24];
+export const optimizerDeltas=[2,4,6,8,0]; // 0 = no upper room-temperature limit
+export const optimizerBoilerControls=['independent','linked'];
 export function modelCost(p,r){return Number.isFinite(p?.gasTariff)&&p.gasTariff>=0&&Number.isFinite(p?.elecTariff)&&p.elecTariff>=0&&Number.isFinite(r?.gas)&&Number.isFinite(r?.elec)?r.gas*p.gasTariff+r.elec*p.elecTariff:null}
 export function optimize(input,priority='gas'){
  const p={...defaults,...input},results=[];
  if(priority==='cost'&&modelCost(p,{gas:0,elec:0})==null)throw Error('Both gas and electricity tariffs are required for cost optimization');
  if(!optimizerTargets.includes(p.target))throw Error('Target must be 12–24°C in steps of 2°C');
- const goal='minimum';
+ const goal='minimum',delta=p.optimizerDelta??4;
+ if(!optimizerDeltas.includes(delta))throw Error('Allowed temperature excursion must be 2, 4, 6, 8°C or unlimited');
+ const upper=delta?p.target+delta:null;
  const modes=[...optimizerThermostats.map(([lo,hi])=>({control:'thermostat',lo,hi})),{control:'constant',lo:p.target,hi:p.target+2}];
  // All requested setpoints are simulated. The actual supply cap stays in the heat model.
- for(const boiler of optimizerBoilers)for(const mix of optimizerMixers)for(const mode of modes){
-  const q={...p,...mode,boiler,mix,optimizerGoal:goal,days:14,warmup:10,initial:p.target,initialSlab:p.target+4,initialWater:boiler};
+ for(const boiler of optimizerBoilers)for(const mix of optimizerMixers)for(const mode of modes)for(const boilerControl of optimizerBoilerControls){
+  const alternativeControl=boilerControl!==p.boilerControl;
+  const q={...p,...mode,boiler,mix,boilerControl,optimizerGoal:goal,optimizerDelta:delta,days:14,warmup:10,initial:p.target,initialSlab:p.target+4,initialWater:boiler};
   const r=simulate(q,{trace:false,seconds:10});
-  const deficit=Math.max(0,p.target-r.low);
+  if(alternativeControl)r.theoretical=true;
+  const deficit=Math.max(0,p.target-r.low),upperExcess=upper==null?0:Math.max(0,r.high-upper);
   const limitExcess=Math.max(0,r.slabMax-p.maxSlab-.1)+Math.max(0,r.supplyMax-p.maxSupply-.1);
-  const feasible=deficit<=1e-6&&limitExcess<=1e-6;
-  results.push({q,r,feasible,deficit,limitExcess,cost:modelCost(q,r)});
+  const feasible=deficit<=1e-6&&upperExcess<=1e-6&&limitExcess<=1e-6;
+  results.push({q,r,feasible,deficit,upperExcess,limitExcess,upper,alternativeControl,cost:modelCost(q,r)});
  }
  const acceptable=results.filter(x=>x.feasible),gMin=Math.min(...acceptable.map(x=>x.r.gas)),sMin=Math.min(...acceptable.map(x=>x.r.starts)),gSpan=Math.max(1e-9,Math.max(...acceptable.map(x=>x.r.gas))-gMin),sSpan=Math.max(1,Math.max(...acceptable.map(x=>x.r.starts))-sMin);
  const balance=x=>acceptable.length?Math.max((x.r.gas-gMin)/gSpan,(x.r.starts-sMin)/sSpan):0;
  const objective=x=>priority==='cost'?x.cost:priority==='elec'?x.r.elec:priority==='temperature'?x.r.targetError:priority==='cycles'?x.r.starts:priority==='balance'?balance(x):x.r.gas;
- return results.sort((a,b)=>Number(b.feasible)-Number(a.feasible)||(!a.feasible&&!b.feasible?(a.deficit+a.limitExcess)-(b.deficit+b.limitExcess):0)||objective(a)-objective(b)||(priority==='temperature'?(a.r.high-a.r.low)-(b.r.high-b.r.low):a.r.gas-b.r.gas||a.r.starts-b.r.starts))
+ return results.sort((a,b)=>Number(b.feasible)-Number(a.feasible)||(!a.feasible&&!b.feasible?(a.deficit+a.upperExcess+a.limitExcess)-(b.deficit+b.upperExcess+b.limitExcess):0)||objective(a)-objective(b)||(priority==='temperature'?(a.r.high-a.r.low)-(b.r.high-b.r.low):a.r.gas-b.r.gas||a.r.starts-b.r.starts))
 }
 export function envelope(parts,volume,ach){return parts.reduce((s,x)=>s+x.area*x.u,0)+.33*volume*ach}
 
